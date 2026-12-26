@@ -159,14 +159,86 @@ async def api_info():
     }
 @app.get("/", response_class=HTMLResponse)
 async def serve_frontend():
-    html_path = os.path.join(os.path.dirname(__file__), "index.html")
-    if os.path.exists(html_path):
-        with open(html_path, "r", encoding="utf-8") as f:
-            content = f.read()
-            print(f"DEBUG: Successfully read index.html ({len(content)} bytes)")
-            return content
-    print(f"DEBUG: index.html not found at {html_path}")
-    return HTMLResponse("<h3>مرحباً بك في واجهة نُهى البرمجية (index.html غير موجود)</h3>", status_code=200)
+    return """<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نُهى - المساعد التعليمي الذكي</title>
+    <style>
+        :root { --primary: #6366f1; --bg-color: #f8fafc; --card-bg: #ffffff; --text-main: #1e293b; --border: #e2e8f0; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        body { background-color: var(--bg-color); color: var(--text-main); display: flex; flex-direction: column; height: 100vh; }
+        header { background-color: var(--card-bg); border-bottom: 1px solid var(--border); padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+        h1 { color: var(--primary); font-size: 1.5rem; }
+        main { flex: 1; max-width: 900px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; padding: 1.5rem; gap: 1rem; }
+        .chat-container { flex: 1; background: var(--card-bg); border: 1px solid var(--border); border-radius: 1rem; display: flex; flex-direction: column; overflow: hidden; }
+        .messages-area { flex: 1; padding: 1.5rem; overflow-y: auto; display: flex; flex-direction: column; gap: 1rem; }
+        .message { max-width: 75%; padding: 0.8rem 1.2rem; border-radius: 1rem; line-height: 1.5; }
+        .message.user { background: var(--primary); color: white; align-self: flex-end; }
+        .message.ai { background: #f1f5f9; align-self: flex-start; border: 1px solid var(--border); }
+        .input-area { padding: 1rem; border-top: 1px solid var(--border); display: flex; gap: 0.8rem; background: var(--card-bg); }
+        input { flex: 1; padding: 0.8rem; border: 1px solid var(--border); border-radius: 0.5rem; font-size: 1rem; outline: none; }
+        button { background: var(--primary); color: white; border: none; padding: 0 1.5rem; border-radius: 0.5rem; font-weight: bold; cursor: pointer; }
+        footer { text-align: center; padding: 1rem; font-size: 0.8rem; color: #64748b; border-top: 1px solid var(--border); background: var(--card-bg); }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>نُهى - المساعد التعليمي الذكي</h1>
+        <div>
+            <label>اسمك: <input type="text" id="childName" value="صديقي" style="padding:0.3rem;width:120px;"></label>
+        </div>
+    </header>
+    <main>
+        <div class="chat-container">
+            <div class="messages-area" id="messagesArea">
+                <div class="message ai">أهلاً بك! أنا نُهى، مساعدتك التعليمية الذكية. كيف يمكنني مساعدتك اليوم؟</div>
+            </div>
+            <div class="input-area">
+                <input type="text" id="messageInput" placeholder="اكتب سؤالك هنا..." onkeydown="if(event.key==='Enter')sendMessage()">
+                <button onclick="sendMessage()">إرسال</button>
+            </div>
+        </div>
+    </main>
+    <footer>جميع الحقوق محفوظة © 2026</footer>
+    <script>
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const nameInput = document.getElementById('childName');
+            const area = document.getElementById('messagesArea');
+            const text = input.value.trim();
+            if(!text) return;
+            
+            const uDiv = document.createElement('div');
+            uDiv.className = 'message user';
+            uDiv.textContent = text;
+            area.appendChild(uDiv);
+            input.value = '';
+            area.scrollTop = area.scrollHeight;
+
+            const aiDiv = document.createElement('div');
+            aiDiv.className = 'message ai';
+            aiDiv.textContent = 'جاري التفكير...';
+            area.appendChild(aiDiv);
+            area.scrollTop = area.scrollHeight;
+
+            try {
+                const res = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({child_name: nameInput.value.trim()||'صديقي', stage: 'buds', message: text})
+                });
+                const data = await res.json();
+                aiDiv.textContent = res.ok ? data.reply : (data.detail || 'حدث خطأ.');
+            } catch(e) {
+                aiDiv.textContent = 'تعذر الاتصال بالخادم.';
+            }
+            area.scrollTop = area.scrollHeight;
+        }
+    </script>
+</body>
+</html>"""
 
 @app.get("/api/status")
 async def root():
