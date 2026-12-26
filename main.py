@@ -158,6 +158,15 @@ async def api_info():
         "copyright": COPYRIGHT_NOTICE,
     }
 @app.get("/")
+
+@app.get("/", response_class=HTMLResponse)
+async def serve_frontend():
+    html_path = os.path.join(os.path.dirname(__file__), "index.html")
+    if os.path.exists(html_path):
+        with open(html_path, "r", encoding="utf-8") as f:
+            return f.read()
+    return HTMLResponse("<h3>مرحباً بك في واجهة نُهى البرمجية</h3>", status_code=200)
+
 async def root():
     return {"status": "ok", "service": APP_TITLE, "model": get_model_name(), "copyright": COPYRIGHT_NOTICE}
 
