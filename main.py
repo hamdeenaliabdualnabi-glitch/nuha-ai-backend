@@ -162,8 +162,11 @@ async def serve_frontend():
     html_path = os.path.join(os.path.dirname(__file__), "index.html")
     if os.path.exists(html_path):
         with open(html_path, "r", encoding="utf-8") as f:
-            return f.read()
-    return HTMLResponse("<h3>مرحباً بك في واجهة نُهى البرمجية</h3>", status_code=200)
+            content = f.read()
+            print(f"DEBUG: Successfully read index.html ({len(content)} bytes)")
+            return content
+    print(f"DEBUG: index.html not found at {html_path}")
+    return HTMLResponse("<h3>مرحباً بك في واجهة نُهى البرمجية (index.html غير موجود)</h3>", status_code=200)
 
 @app.get("/api/status")
 async def root():
