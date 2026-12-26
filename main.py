@@ -201,7 +201,7 @@ async def serve_frontend():
             </div>
         </div>
     </main>
-    <footer>جميع الحقوق محفوظة © 2026</footer>
+    <footer>جميع الحقوق محفوظة لأعمال علي عبد النبي لصيانة المعدات المكتبية والحلول البرمجية © 2026</footer>
     <script>
         async function sendMessage() {
             const input = document.getElementById('messageInput');
