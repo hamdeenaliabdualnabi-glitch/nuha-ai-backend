@@ -25,8 +25,11 @@ from pydantic import BaseModel, Field
 from prompts import STAGE_PROMPTS
 from safety import check_safety
 
-# تحميل متغيرات البيئة من ملف .env بترميز UTF-8
-load_dotenv(encoding="utf-8")
+# تحميل متغيرات البيئة من ملف .env محلياً (إن وجد) دون الإفشال على بيئات الإنتاج مثل Render
+try:
+    load_dotenv(encoding="utf-8", override=False)
+except Exception:
+    pass
 
 APP_TITLE = "نُهى - المساعد التعليمي الذكي"
 COPYRIGHT_NOTICE = (
@@ -68,19 +71,19 @@ class ChatResponse(BaseModel):
 def get_gemini_client() -> genai.Client:
     global _gemini_client
     if _gemini_client is None:
-        api_key = (os.getenv("GEMINI_API_KEY") or "").strip()
-        if not api_key or api_key.startswith("AIzaSy..."):
+        api_key = (os.getenv("GEMINI_API_KEY") or os.getenv("GEMINI_API") or "").strip()
+        if not api_key:
             raise RuntimeError(
-                "لم يتم ضبط مفتاح GEMINI_API_KEY في ملف البيئة (.env)."
+                "لم يتم ضبط مفتاح GEMINI_API_KEY في متغيرات البيئة. يرجى إضافته في إعدادات المنصة (Render Environment)."
             )
         _gemini_client = genai.Client(api_key=api_key)
     return _gemini_client
 
 
 def get_model_name() -> str:
-    raw_model = (os.getenv("GEMINI_MODEL") or "gemini-3.8-flash").strip()
+    raw_model = (os.getenv("GEMINI_MODEL") or "gemini-2.5-flash").strip()
     cleaned = raw_model.removeprefix("models/").strip()
-    return cleaned or "gemini-3.8-flash"
+    return cleaned or "gemini-2.5-flash"
 
 
 def _is_transient_overload(err: Exception) -> bool:
